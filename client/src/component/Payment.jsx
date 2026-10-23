@@ -10,6 +10,7 @@ import {
 } from "react-icons/fa";
 import { useParams } from "react-router-dom";
 import BillingPeriodModal from "./BillingPeriodModal";
+import { AnimatePresence } from "framer-motion";
 import PaymentCard from "./PaymentCard";
 import { getApiErrorMessage } from "../api/axiosClient";
 import { usePayments } from "../hooks/usePayments";
@@ -294,14 +295,17 @@ function Payment() {
         </>
       )}
 
-      {periodModalMode && (
-        <BillingPeriodModal
-          onClose={closePeriodModal}
-          onSubmit={handleSavePeriod}
-          period={periodModalMode === "edit" ? currentPeriod : null}
-          saving={savingPeriod}
-        />
-      )}
+      <AnimatePresence>
+        {periodModalMode && (
+          <BillingPeriodModal
+            key={periodModalMode}
+            onClose={closePeriodModal}
+            onSubmit={handleSavePeriod}
+            period={periodModalMode === "edit" ? currentPeriod : null}
+            saving={savingPeriod}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

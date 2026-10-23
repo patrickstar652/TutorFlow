@@ -1,0 +1,506 @@
+/* Shared dialog motion is handled by Framer Motion; CSS handles field feedback. */
+.tm-modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.tm-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(15 23 42 / 46%);
+  backdrop-filter: blur(5px);
+}
+
+.tm-modal-panel {
+  position: relative;
+  width: 100%;
+  max-height: calc(100dvh - 2rem);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--tm-border);
+  border-radius: 1.5rem;
+  background: var(--tm-surface);
+  color: var(--tm-fg);
+  box-shadow: 0 28px 80px -24px rgb(15 35 65 / 40%);
+}
+
+.tm-modal-panel:focus {
+  outline: none;
+}
+
+.tm-modal-panel button {
+  transition: transform 160ms ease, background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.tm-modal-panel button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.tm-modal-panel button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--tm-secondary-dark);
+  outline-offset: 4px;
+}
+
+/* Course weekday and time controls share surfaces, sizing and focus feedback. */
+.tm-weekday-select.ant-select {
+  width: 100%;
+  height: 3.25rem;
+  font-family: inherit;
+  font-size: 0.9375rem;
+}
+
+.tm-weekday-select.ant-select.ant-select-single .ant-select-selector {
+  padding: 0 3.5rem 0 1rem;
+  border: 1px solid var(--tm-border);
+  border-radius: 1rem;
+  background: var(--tm-bg);
+  box-shadow: none;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.tm-weekday-select.ant-select:hover .ant-select-selector {
+  border-color: var(--tm-secondary);
+}
+
+.tm-weekday-select.ant-select.ant-select-focused .ant-select-selector,
+.tm-weekday-select.ant-select.ant-select-open .ant-select-selector {
+  border-color: var(--tm-secondary-dark);
+  background: var(--tm-surface);
+  box-shadow: 0 0 0 4px rgb(56 189 248 / 14%);
+}
+
+.tm-weekday-select.ant-select .ant-select-selection-item {
+  color: var(--tm-fg);
+  font-weight: 500;
+}
+
+.tm-weekday-select.ant-select .ant-select-selection-placeholder {
+  color: var(--tm-muted);
+}
+
+.tm-weekday-select.ant-select input:focus-visible {
+  outline: none;
+}
+
+.tm-weekday-select.ant-select .ant-select-arrow {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-top: -0.875rem;
+  inset-inline-end: 1rem;
+  place-items: center;
+  border-radius: 0.5rem;
+  background: rgb(56 189 248 / 9%);
+  color: var(--tm-muted);
+  pointer-events: none;
+}
+
+.tm-weekday-select.ant-select .ant-select-arrow svg {
+  transition: transform 180ms ease;
+}
+
+.tm-weekday-select.ant-select-open .ant-select-arrow {
+  color: var(--tm-secondary-dark);
+}
+
+.tm-weekday-select.ant-select-open .ant-select-arrow svg {
+  transform: rotate(180deg);
+}
+
+.tm-weekday-popup.ant-select-dropdown {
+  max-width: calc(100vw - 2rem);
+  padding: 0.5rem;
+  border: 1px solid var(--tm-border);
+  border-radius: 1.125rem;
+  background: var(--tm-surface);
+  box-shadow: 0 18px 48px -12px rgb(15 35 65 / 24%);
+  font-family: inherit;
+}
+
+.tm-weekday-popup-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+  border-bottom: 1px solid var(--tm-border);
+  margin-bottom: 0.375rem;
+  color: var(--tm-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tm-weekday-popup.ant-select-dropdown .ant-select-item-option {
+  min-height: 2.5rem;
+  align-items: center;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.625rem;
+  color: var(--tm-fg);
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.tm-weekday-popup.ant-select-dropdown .ant-select-item-option-active {
+  background: var(--tm-bg);
+}
+
+.tm-weekday-popup.ant-select-dropdown .ant-select-item-option.ant-select-item-option-selected {
+  background: var(--tm-action);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.tm-weekday-popup.ant-select-dropdown .ant-select-item-option.ant-select-item-option-selected .ant-select-item-option-state {
+  color: inherit;
+}
+
+.tm-weekday-popup .rc-virtual-list-holder {
+  scrollbar-color: var(--tm-border) transparent;
+  scrollbar-width: thin;
+}
+
+/* Scope Ant Design overrides to the course time picker, including its portal. */
+.tm-time-picker.ant-picker {
+  min-height: 3.25rem;
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--tm-border);
+  border-radius: 1rem;
+  background: var(--tm-bg);
+  box-shadow: none;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.tm-time-picker.ant-picker:hover {
+  border-color: var(--tm-secondary);
+}
+
+.tm-time-picker.ant-picker-focused {
+  border-color: var(--tm-secondary-dark);
+  background: var(--tm-surface);
+  box-shadow: 0 0 0 4px rgb(56 189 248 / 14%);
+}
+
+.tm-time-picker.ant-picker .ant-picker-input > input {
+  color: var(--tm-fg);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-time-picker.ant-picker .ant-picker-input > input::placeholder {
+  color: var(--tm-muted);
+  font-weight: 400;
+}
+
+.tm-time-picker.ant-picker .ant-picker-input > input:focus-visible {
+  outline: none;
+}
+
+.tm-time-picker.ant-picker .ant-picker-suffix {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border-radius: 0.5rem;
+  background: rgb(56 189 248 / 9%);
+  color: var(--tm-muted);
+}
+
+.tm-time-picker.ant-picker-focused .ant-picker-suffix {
+  color: var(--tm-secondary-dark);
+}
+
+.tm-time-picker.ant-picker .ant-picker-clear {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border-radius: 0.5rem;
+  background: var(--tm-surface);
+  color: var(--tm-muted);
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-panel-container {
+  width: 18.5rem;
+  max-width: calc(100vw - 2rem);
+  overflow: hidden;
+  border: 1px solid var(--tm-border);
+  border-radius: 1.125rem;
+  background: var(--tm-surface);
+  box-shadow: 0 18px 48px -12px rgb(15 35 65 / 24%);
+  font-family: inherit;
+}
+
+.tm-time-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.125rem 0.875rem;
+  color: var(--tm-fg);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.tm-time-panel-heading > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tm-time-panel-format {
+  color: var(--tm-muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.tm-time-panel-labels {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  margin-inline: 0.75rem;
+  padding-block: 0.5rem;
+  border-radius: 0.625rem;
+  background: var(--tm-bg);
+  color: var(--tm-muted);
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-panel-layout,
+.tm-time-popup.ant-picker-dropdown .ant-picker-panel-layout > div,
+.tm-time-popup.ant-picker-dropdown .ant-picker-time-panel {
+  width: 100%;
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-panel {
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-time-panel .ant-picker-content {
+  width: 100%;
+  height: min(13.5rem, 35dvh);
+  padding: 0.5rem 0.75rem;
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-time-panel-column {
+  flex: 1;
+  width: auto;
+  margin: 0;
+  overflow-y: auto;
+  scrollbar-color: var(--tm-border) transparent;
+  scrollbar-width: thin;
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-time-panel-column:not(:first-child) {
+  border-inline-start: 1px solid var(--tm-border);
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-time-panel-column-active {
+  background: transparent;
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-time-panel-column::-webkit-scrollbar-thumb {
+  background: var(--tm-border);
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-time-panel-column > li.ant-picker-time-panel-cell .ant-picker-time-panel-cell-inner {
+  width: auto;
+  height: 2.25rem;
+  margin: 0.125rem 0.375rem;
+  padding: 0;
+  border-radius: 0.625rem;
+  color: var(--tm-fg);
+  line-height: 2.25rem;
+  text-align: center;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-time-panel-column > li.ant-picker-time-panel-cell:not(.ant-picker-time-panel-cell-disabled) .ant-picker-time-panel-cell-inner:hover {
+  background: var(--tm-bg);
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-time-panel-column > li.ant-picker-time-panel-cell.ant-picker-time-panel-cell-selected .ant-picker-time-panel-cell-inner {
+  background: var(--tm-action);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-time-panel-column > li.ant-picker-time-panel-cell.ant-picker-time-panel-cell-selected:not(.ant-picker-time-panel-cell-disabled) .ant-picker-time-panel-cell-inner:hover {
+  background: var(--tm-action-hover);
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-time-panel-column > li.ant-picker-time-panel-cell.ant-picker-time-panel-cell-disabled .ant-picker-time-panel-cell-inner {
+  background: transparent;
+  color: var(--tm-muted);
+  opacity: 0.45;
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-footer {
+  border-top: 1px solid var(--tm-border);
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-ranges {
+  padding: 0.75rem 1rem;
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-now-btn {
+  color: var(--tm-muted);
+  font-size: 0.8125rem;
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-now-btn:hover {
+  color: var(--tm-fg);
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-now-btn-disabled {
+  opacity: 0.45;
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-ok .ant-btn {
+  height: 2rem;
+  padding-inline: 1rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: var(--tm-action);
+  color: #ffffff;
+  box-shadow: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-ok .ant-btn:hover:not(:disabled) {
+  background: var(--tm-action-hover);
+}
+
+.tm-time-popup.ant-picker-dropdown .ant-picker-ok .ant-btn:disabled {
+  background: var(--tm-bg);
+  color: var(--tm-muted);
+  opacity: 0.6;
+}
+
+.tm-home-hero {
+  isolation: isolate;
+  background: radial-gradient(ellipse at 85% 36%, rgb(56 189 248 / 9%), transparent 55%);
+}
+
+.tm-home-grid {
+  z-index: -1;
+  background-image: radial-gradient(rgb(77 130 154 / 22%) 0.75px, transparent 0.75px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(110deg, transparent 35%, black 100%);
+}
+
+.tm-home-visual {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: -11rem;
+  width: min(78vw, 960px);
+  height: 850px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  opacity: 0.8;
+  mask-image: linear-gradient(to right, transparent, black 28%);
+}
+
+.tm-home-visual canvas,
+.tm-home-visual-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tm-home-visual-fallback {
+  opacity: 0.4;
+  transition: opacity 400ms ease;
+}
+
+.tm-home-visual.is-ready .tm-home-visual-fallback {
+  opacity: 0;
+}
+
+.tm-home-copy {
+  text-shadow: 0 2px 24px var(--tm-bg);
+}
+
+.theme-dark .tm-home-copy .tm-badge,
+.theme-dark .tm-home-copy .tm-badge-warning {
+  background: rgb(250 204 21 / 10%);
+  border-color: rgb(250 204 21 / 28%);
+  color: #fde68a;
+}
+
+.theme-dark .tm-home-copy .tm-badge-success {
+  background: rgb(45 212 191 / 10%);
+  border-color: rgb(45 212 191 / 28%);
+  color: #99f6e4;
+}
+
+.tm-home-motion-toggle {
+  position: absolute;
+  right: max(1.5rem, calc((100vw - 1152px) / 2));
+  bottom: 2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--tm-border);
+  border-radius: 0.75rem;
+  background: var(--tm-surface);
+  color: var(--tm-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.tm-home-motion-toggle:hover {
+  color: var(--tm-fg);
+  border-color: var(--tm-secondary);
+}
+
+@media (max-width: 767px) {
+  .tm-home-visual {
+    top: 24%;
+    right: -13rem;
+    width: 600px;
+    height: 600px;
+    opacity: 0.3;
+  }
+
+  .tm-home-motion-toggle {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .tm-modal-panel button:active:not(:disabled),
+  .tm-card-hover:hover {
+    transform: none;
+  }
+}

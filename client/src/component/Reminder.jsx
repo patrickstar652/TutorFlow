@@ -6,6 +6,7 @@ import ReminderCard from "./ReminderCard";
 import ReminderDetailModal from "./ReminderDetailModal";
 import { getApiErrorMessage } from "../api/axiosClient";
 import { useReminders } from "../hooks/useReminders";
+import { AnimatePresence } from "framer-motion";
 
 function Reminder() {
   const { scheduleId } = useParams();
@@ -32,14 +33,14 @@ function Reminder() {
 
   useEffect(() => {
     const onKey = (e) => {
-      if (isOpen) return;
+      if (isOpen || showAdd || reminders.length === 0 || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
       if (e.key === "ArrowLeft")
         setIndex((i) => (i - 1 + reminders.length) % reminders.length);
       if (e.key === "ArrowRight") setIndex((i) => (i + 1) % reminders.length);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [isOpen, reminders.length]);
+  }, [isOpen, showAdd, reminders.length]);
 
   const fmt = useMemo(
     () => ({
@@ -125,23 +126,29 @@ function Reminder() {
         )}
 
         {/* 詳細彈窗 */}
-        {isOpen && current && (
-          <ReminderDetailModal
-            current={current}
-            fmt={fmt}
-            onClose={() => setIsOpen(false)}
-            onDelete={onDelete}
-            onEdit={onEdit}
+        <AnimatePresence>
+          {isOpen && current && (
+            <ReminderDetailModal
+              key={current.id}
+              current={current}
+              fmt={fmt}
+              onClose={() => setIsOpen(false)}
+              onDelete={onDelete}
+              onEdit={onEdit}
+            />
+          )}
+        </AnimatePresence>
+      </div>
+      <AnimatePresence>
+        {showAdd && (
+          <AddReminder
+            key="add-reminder"
+            onClose={() => setShowAdd(false)}
+            onCreate={handleCreateReminder}
+            scheduleId={scheduleId}
           />
         )}
-      </div>
-      {showAdd && (
-        <AddReminder
-          onClose={() => setShowAdd(false)}
-          onCreate={handleCreateReminder}
-          scheduleId={scheduleId}
-        />
-      )}
+      </AnimatePresence>
     </>
   );
 }

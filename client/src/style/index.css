@@ -50,6 +50,8 @@
 
   html {
     background: var(--tm-bg);
+    scrollbar-gutter: stable;
+    scroll-behavior: smooth;
   }
 
   body {

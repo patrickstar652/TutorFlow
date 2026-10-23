@@ -1,9 +1,44 @@
 import { useState } from "react";
-import { TimePicker, message } from "antd";
+import { Select, TimePicker, message } from "antd";
+import pickerLocale from "antd/es/date-picker/locale/zh_TW";
+import { CalendarDays, Check, ChevronDown, Clock3 } from "lucide-react";
 import "antd/dist/reset.css";
 import { getApiErrorMessage } from "../api/axiosClient";
+import AnimatedModal from "./AnimatedModal";
 
-function AddCourse({ onClose, onCreate, open }) {
+const courseTimeLocale = {
+  ...pickerLocale,
+  lang: { ...pickerLocale.lang, now: "現在", ok: "套用時間" },
+};
+
+const weekdayOptions = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"]
+  .map((label, index) => ({ label, value: index + 1 }));
+
+const timePickerAppearance = {
+  className: "tm-input tm-time-picker",
+  classNames: { popup: { root: "tm-time-popup" } },
+  locale: courseTimeLocale,
+  suffixIcon: <Clock3 size={18} aria-hidden="true" />,
+  hideDisabledOptions: true,
+};
+
+function renderTimePanel(panel, title) {
+  return (
+    <div className="tm-time-panel">
+      <div className="tm-time-panel-heading">
+        <span><Clock3 size={16} aria-hidden="true" />{title}</span>
+        <span className="tm-time-panel-format">24 小時制</span>
+      </div>
+      <div className="tm-time-panel-labels" aria-hidden="true">
+        <span>時</span>
+        <span>分</span>
+      </div>
+      {panel}
+    </div>
+  );
+}
+
+function AddCourse({ onClose, onCreate }) {
   // 全底線命名
   const [course_name, set_course_name] = useState("");
   const [weekday, set_weekday] = useState("");       // 使用者未選時是空字串
@@ -11,15 +46,7 @@ function AddCourse({ onClose, onCreate, open }) {
   const [end_time, set_end_time] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const resetForm = () => {
-    set_course_name("");
-    set_weekday("");
-    set_start_time(null);
-    set_end_time(null);
-  };
-
   const close = () => {
-    resetForm();
     onClose();
   };
 
@@ -46,8 +73,6 @@ function AddCourse({ onClose, onCreate, open }) {
         start_time: start_time.format("HH:mm"),
         end_time: end_time.format("HH:mm"),
       });
-
-      resetForm();
     } catch (error) {
       console.error("❌ 新增課程失敗:", error);
       message.error(getApiErrorMessage(error, "新增課程失敗，請稍後再試"));
@@ -56,118 +81,124 @@ function AddCourse({ onClose, onCreate, open }) {
     }
   };
 
-  if (!open) {
-    return null;
-  }
-
   return (
-    <>
-      <div className="min-h-screen bg-stone-50">
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm">
-          <div className="relative z-50 w-full max-w-[30rem] animate-fadeIn rounded-3xl border border-slate-200 bg-white p-8 shadow-[0_24px_60px_-28px_rgba(15,35,65,0.48)]">
-            <form onSubmit={handleForm}>
-              <h3 className="mb-6 text-center text-2xl font-extrabold text-slate-900">
-                加入課表
-              </h3>
+    <AnimatedModal onClose={close} busy={isSaving} labelledBy="add-course-title" className="max-w-[30rem] p-6 sm:p-8">
+      <form onSubmit={handleForm}>
+        <h3 id="add-course-title" className="mb-6 text-center text-2xl font-extrabold text-slate-900">
+          加入課表
+        </h3>
 
-              <div className="flex flex-col space-y-4">
-                {/* 課程名稱 */}
-                <div className="flex flex-col space-y-2">
-                  <label className="text-sm font-bold text-slate-700">課程名稱</label>
-                  <input
-                    type="text"
-                    className="tm-input"
-                    placeholder="請輸入課程名稱"
-                    value={course_name}
-                    onChange={(e) => set_course_name(e.target.value)}
-                    required
-                  />
+        <div className="flex flex-col space-y-4">
+          {/* 課程名稱 */}
+          <div className="flex flex-col space-y-2">
+            <label htmlFor="course-name" className="text-sm font-bold text-slate-700">課程名稱</label>
+            <input
+              id="course-name"
+              type="text"
+              className="tm-input"
+              placeholder="請輸入課程名稱"
+              value={course_name}
+              onChange={(e) => set_course_name(e.target.value)}
+              required
+            />
+          </div>
+
+          {/* 星期幾 */}
+          <div className="flex flex-col space-y-2">
+            <label htmlFor="course-weekday" className="text-sm font-bold text-slate-700">上課星期</label>
+            <Select
+              id="course-weekday"
+              aria-required="true"
+              className="tm-weekday-select"
+              classNames={{ popup: { root: "tm-weekday-popup" } }}
+              placeholder="請選擇星期"
+              value={weekday || undefined}
+              onChange={set_weekday}
+              options={weekdayOptions}
+              showSearch={false}
+              virtual={false}
+              listHeight={280}
+              suffixIcon={<ChevronDown size={18} aria-hidden="true" />}
+              menuItemSelectedIcon={<Check size={16} aria-hidden="true" />}
+              popupRender={(menu) => (
+                <div>
+                  <div className="tm-weekday-popup-heading">
+                    <CalendarDays size={16} aria-hidden="true" />選擇上課星期
+                  </div>
+                  {menu}
                 </div>
+              )}
+            />
+          </div>
 
-                {/* 星期幾 */}
-                <div className="flex flex-col space-y-2">
-                  <label className="text-sm font-bold text-slate-700">上課星期</label>
-                  <select
-                    required
-                    className="tm-input"
-                    value={weekday}
-                    onChange={(e) => set_weekday(Number(e.target.value))}
-                  >
-                    <option value="" disabled>請選擇星期</option>
-                    <option value={1}>星期一</option>
-                    <option value={2}>星期二</option>
-                    <option value={3}>星期三</option>
-                    <option value={4}>星期四</option>
-                    <option value={5}>星期五</option>
-                    <option value={6}>星期六</option>
-                    <option value={7}>星期日</option>
-                  </select>
-                </div>
+          {/* 上課時間 */}
+          <div className="flex flex-col space-y-2">
+            <label htmlFor="course-start" className="text-sm font-bold text-slate-700">上課時間</label>
+            <TimePicker
+              {...timePickerAppearance}
+              id="course-start"
+              placeholder="請選擇上課時間"
+              panelRender={(panel) => renderTimePanel(panel, "上課時間")}
+              required
+              format="HH:mm"
+              minuteStep={30}
+              onChange={(v) => set_start_time(v)}
+              value={start_time}
+              disabledTime={() => ({
+                disabledHours: () =>
+                  Array.from({ length: 9 }, (_, i) => i).concat(
+                    Array.from({ length: 2 }, (_, i) => 22 + i)
+                  ),
+                disabledMinutes: () => [],
+                disabledSeconds: () => [],
+              })}
+            />
+          </div>
 
-                {/* 上課時間 */}
-                <div className="flex flex-col space-y-2">
-                  <label className="text-sm font-bold text-slate-700">上課時間</label>
-                  <TimePicker
-                    required
-                    format="HH:mm"
-                    minuteStep={30}
-                    onChange={(v) => set_start_time(v)}
-                    value={start_time}
-                    className="tm-input"
-                    disabledTime={() => ({
-                      disabledHours: () =>
-                        Array.from({ length: 9 }, (_, i) => i).concat(
-                          Array.from({ length: 2 }, (_, i) => 22 + i)
-                        ),
-                      disabledMinutes: () => [],
-                      disabledSeconds: () => [],
-                    })}
-                  />
-                </div>
-
-                {/* 下課時間 */}
-                <div className="flex flex-col space-y-2">
-                  <label className="text-sm font-bold text-slate-700">下課時間</label>
-                  <TimePicker
-                    required
-                    format="HH:mm"
-                    minuteStep={30}
-                    onChange={(v) => set_end_time(v)}
-                    value={end_time}
-                    className="tm-input"
-                    disabledTime={() => ({
-                      disabledHours: () =>
-                        Array.from({ length: 9 }, (_, i) => i).concat(
-                          Array.from({ length: 2 }, (_, i) => 22 + i)
-                        ),
-                      disabledMinutes: () => [],
-                      disabledSeconds: () => [],
-                    })}
-                  />
-                </div>
-              </div>
-
-              <div className="flex gap-3 mt-6">
-                <button
-                  type="submit"
-                  className="tm-primary-btn flex-1 py-2.5"
-                  disabled={isSaving}
-                >
-                  {isSaving ? "儲存中..." : "確認"}
-                </button>
-                <button
-                  type="button"
-                  onClick={close}
-                  className="tm-secondary-btn flex-1 py-2.5"
-                >
-                  關閉
-                </button>
-              </div>
-            </form>
+          {/* 下課時間 */}
+          <div className="flex flex-col space-y-2">
+            <label htmlFor="course-end" className="text-sm font-bold text-slate-700">下課時間</label>
+            <TimePicker
+              {...timePickerAppearance}
+              id="course-end"
+              placeholder="請選擇下課時間"
+              panelRender={(panel) => renderTimePanel(panel, "下課時間")}
+              required
+              format="HH:mm"
+              minuteStep={30}
+              onChange={(v) => set_end_time(v)}
+              value={end_time}
+              disabledTime={() => ({
+                disabledHours: () =>
+                  Array.from({ length: 9 }, (_, i) => i).concat(
+                    Array.from({ length: 2 }, (_, i) => 22 + i)
+                  ),
+                disabledMinutes: () => [],
+                disabledSeconds: () => [],
+              })}
+            />
           </div>
         </div>
-      </div>
-    </>
+
+        <div className="flex gap-3 mt-6">
+          <button
+            type="submit"
+            className="tm-primary-btn flex-1 py-2.5"
+            disabled={isSaving}
+          >
+            {isSaving ? "儲存中..." : "確認"}
+          </button>
+          <button
+            type="button"
+            onClick={close}
+            disabled={isSaving}
+            className="tm-secondary-btn flex-1 py-2.5"
+          >
+            關閉
+          </button>
+        </div>
+      </form>
+    </AnimatedModal>
   );
 }
 

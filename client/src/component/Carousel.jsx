@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 
 function Carousel() {
   const slides = [
@@ -9,16 +10,18 @@ function Carousel() {
   const [index, setIndex] = useState(0);
   const slidesLenRef = useRef(slides.length);
   const autoRef = useRef(null);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     autoRef.current = next;
   });
 
   useEffect(() => {
+    if (reduceMotion) return undefined;
     const play = () => autoRef.current();
     const id = setInterval(play, 4000);
     return () => clearInterval(id);
-  }, []);
+  }, [reduceMotion]);
 
   useEffect(() => {
     const onKey = (e) => {

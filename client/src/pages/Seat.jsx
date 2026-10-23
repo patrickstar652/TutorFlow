@@ -6,6 +6,7 @@ import SeatGrid from "../component/SeatGrid";
 import { message } from "antd";
 import { useParams } from "react-router-dom";
 import { useState } from "react";
+import { AnimatePresence, motion as Motion, useReducedMotion } from "framer-motion";
 import { getApiErrorMessage } from "../api/axiosClient";
 import { useSeats } from "../hooks/useSeats";
 
@@ -14,6 +15,7 @@ function Seat() {
   const [showModal, setShowModal] = useState(false);
   const [selectedSeatId, setSelectedSeatId] = useState(null);
   const [activeTab, setActiveTab] = useState("seats");
+  const reduceMotion = useReducedMotion();
   const { error, loading, saveSeat, seatMap } = useSeats(scheduleId);
 
   const handleSeatClick = (seatId) => {
@@ -23,7 +25,6 @@ function Seat() {
 
   const handleCloseModal = () => {
     setShowModal(false);
-    setSelectedSeatId(null);
   };
 
   const handleSaveSeat = async (name) => {
@@ -83,28 +84,40 @@ function Seat() {
       </div>
 
       <div className="tm-shell mx-auto py-10">
-        {/* 根據狀態顯示不同內容 */}
-        {activeTab === "seats" && (
-          <SeatGrid
-            error={error}
-            loading={loading}
-            onSeatClick={handleSeatClick}
-            seatMap={seatMap}
-          />
-        )}
-        {activeTab === "reminders" && <Reminder />}
-        {activeTab === "payments" && <Payment />}
+        <AnimatePresence mode="wait" initial={false}>
+          <Motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: reduceMotion ? 0 : -6 }}
+            transition={{ duration: reduceMotion ? 0.1 : 0.16 }}
+          >
+            {activeTab === "seats" && (
+              <SeatGrid
+                error={error}
+                loading={loading}
+                onSeatClick={handleSeatClick}
+                seatMap={seatMap}
+              />
+            )}
+            {activeTab === "reminders" && <Reminder />}
+            {activeTab === "payments" && <Payment />}
+          </Motion.div>
+        </AnimatePresence>
       </div>
       </div>
 
       {/* Modal */}
-      {showModal && (
-        <AddSeat
-          seatId={selectedSeatId}
-          onClose={handleCloseModal}
-          onSave={handleSaveSeat}
-        />
-      )}
+      <AnimatePresence>
+        {showModal && (
+          <AddSeat
+            key={selectedSeatId}
+            seatId={selectedSeatId}
+            onClose={handleCloseModal}
+            onSave={handleSaveSeat}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }

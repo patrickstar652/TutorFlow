@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { getApiErrorMessage } from "../api/axiosClient";
 import { login as loginRequest } from "../api/authApi";
 import { useAuth } from "../context/authContext";
+import { AnimatePresence, motion as Motion, useReducedMotion } from "framer-motion";
 
 function Login() {
   // 定義三個狀態變數：
@@ -13,6 +14,7 @@ function Login() {
   const [message, setMessage] = useState(""); // 顯示伺服器回傳的訊息
   const navigate = useNavigate();
   const { login } = useAuth();
+  const reduceMotion = useReducedMotion();
 
   // 登入成功後導向課表頁面
   // 登入表單提交處理函式
@@ -45,7 +47,12 @@ function Login() {
     <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
       <div className="w-full max-w-md">
         {/* 登入卡片 */}
-        <div className="bg-white/80 backdrop-blur-sm p-8 rounded-2xl shadow-xl border border-white/20">
+        <Motion.div
+          initial={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0.1 : 0.35 }}
+          className="bg-white/80 backdrop-blur-sm p-8 rounded-2xl shadow-xl border border-white/20"
+        >
           {/* 標題區域 */}
           <div className="text-center mb-8">
             <div className="w-16 h-16 bg-black rounded-full flex items-center justify-center mx-auto mb-4 ring-4 ring-sky-100">
@@ -160,49 +167,57 @@ function Login() {
           </form>
 
           {/* 顯示訊息 */}
-          {message && (
-            <div
-              className={`mt-6 p-4 rounded-xl text-center font-medium ${
-                message.includes("成功")
-                  ? "bg-green-50 text-green-700 border border-green-200"
-                  : "bg-red-50 text-red-700 border border-red-200"
-              }`}
-            >
-              <div className="flex items-center justify-center">
-                {message.includes("成功") ? (
-                  <svg
-                    className="w-5 h-5 mr-2"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
-                ) : (
-                  <svg
-                    className="w-5 h-5 mr-2"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
-                )}
-                {message}
-              </div>
-            </div>
-          )}
-        </div>
+          <AnimatePresence mode="wait">
+            {message && (
+              <Motion.div
+                key={message}
+                role="status"
+                initial={{ opacity: 0, y: reduceMotion ? 0 : 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.16 }}
+                className={`mt-6 p-4 rounded-xl text-center font-medium ${
+                  message.includes("成功")
+                    ? "bg-green-50 text-green-700 border border-green-200"
+                    : "bg-red-50 text-red-700 border border-red-200"
+                }`}
+              >
+                <div className="flex items-center justify-center">
+                  {message.includes("成功") ? (
+                    <svg
+                      className="w-5 h-5 mr-2"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                  ) : (
+                    <svg
+                      className="w-5 h-5 mr-2"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                  )}
+                  {message}
+                </div>
+              </Motion.div>
+            )}
+          </AnimatePresence>
+        </Motion.div>
 
         {/* 底部裝飾 */}
         <div className="text-center mt-8">

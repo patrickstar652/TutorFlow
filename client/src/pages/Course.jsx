@@ -3,6 +3,7 @@ import Navbar from "../component/Navbar";
 import ShowCourse from "../component/ShowCourse";
 import { message } from "antd";
 import { useState } from "react";
+import { AnimatePresence } from "framer-motion";
 import { getApiErrorMessage } from "../api/axiosClient";
 import { useCourses } from "../hooks/useCourses";
 
@@ -67,11 +68,15 @@ function Course() {
         onDelete={handleDeleteCourse}
         timeSlots={timeSlots}
       />
-      <AddCourse
-        onClose={() => setIsAddOpen(false)}
-        onCreate={handleCreateCourse}
-        open={isAddOpen}
-      />
+      <AnimatePresence>
+        {isAddOpen && (
+          <AddCourse
+            key="add-course"
+            onClose={() => setIsAddOpen(false)}
+            onCreate={handleCreateCourse}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

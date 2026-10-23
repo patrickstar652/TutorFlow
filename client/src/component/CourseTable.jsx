@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { FaTrashAlt } from "react-icons/fa";
+import { AnimatePresence } from "framer-motion";
+import AnimatedModal from "./AnimatedModal";
 
 const weekdayMap = {
   1: "星期一",
@@ -17,21 +19,6 @@ function CourseTable({ courseTable, onDelete, timeSlots }) {
   const cancelButtonRef = useRef(null);
   const weekdays = Object.keys(weekdayMap);
   const weekdayLabels = Object.values(weekdayMap);
-
-  useEffect(() => {
-    if (!courseToDelete) return undefined;
-
-    cancelButtonRef.current?.focus();
-
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape" && !isDeleting) {
-        setCourseToDelete(null);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [courseToDelete, isDeleting]);
 
   const closeDeleteDialog = () => {
     if (!isDeleting) {
@@ -118,19 +105,16 @@ function CourseTable({ courseTable, onDelete, timeSlots }) {
         </table>
       </div>
 
-      {courseToDelete ? (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-slate-950/55 p-4 backdrop-blur-sm"
-          onClick={closeDeleteDialog}
-          role="presentation"
-        >
-          <div
-            aria-describedby="course-delete-dialog-description"
-            aria-labelledby="course-delete-dialog-title"
-            aria-modal="true"
-            className="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl"
-            onClick={(event) => event.stopPropagation()}
-            role="dialog"
+      <AnimatePresence>
+        {courseToDelete ? (
+          <AnimatedModal
+            key="delete-course"
+            describedBy="course-delete-dialog-description"
+            labelledBy="course-delete-dialog-title"
+            onClose={closeDeleteDialog}
+            busy={isDeleting}
+            initialFocusRef={cancelButtonRef}
+            className="max-w-md"
           >
             <div className="flex items-center gap-4 border-b border-slate-100 px-6 py-5">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-red-50 text-red-600">
@@ -177,9 +161,9 @@ function CourseTable({ courseTable, onDelete, timeSlots }) {
                 {isDeleting ? "刪除中…" : "確認刪除"}
               </button>
             </div>
-          </div>
-        </div>
-      ) : null}
+          </AnimatedModal>
+        ) : null}
+      </AnimatePresence>
     </>
   );
 }

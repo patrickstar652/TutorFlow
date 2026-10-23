@@ -4,10 +4,21 @@ import { useNavigate } from "react-router-dom";
 import { FaFacebook, FaInstagram, FaLine } from "react-icons/fa";
 import { Headphones, Repeat } from "lucide-react";
 import { useAuth } from "../context/authContext";
+import { useState } from "react";
+import { motion as Motion, useReducedMotion } from "framer-motion";
+import HomeVisual from "../component/HomeVisual";
 
 function Home() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const [backgroundPaused, setBackgroundPaused] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const reveal = {
+    initial: { opacity: 0, y: reduceMotion ? 0 : 18 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.15 },
+    transition: { duration: reduceMotion ? 0.1 : 0.55, ease: [0.22, 1, 0.36, 1] },
+  };
 
   const handleStartUsing = () => {
     if (isAuthenticated) {
@@ -25,110 +36,13 @@ function Home() {
       </div>
 
       {/* Hero Section - 幾何與線條風格 */}
-      <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 pb-12 pt-28">
-        {/* 背景裝飾 - 幾何圖形與網格 */}
-        {/* 背景裝飾 - React 概念線條與科技幾何 */}
-        {/* 背景裝飾 - 抽象科技線條 */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          {/* 右上角：抽象連結網絡圖 */}
-          <div className="absolute -right-[9%] top-[3%] h-[620px] w-[620px] opacity-30">
-            <svg viewBox="0 0 400 400" className="h-full w-full text-[#12345c]">
-              {/* 外圈裝飾環 */}
-              <circle
-                cx="200"
-                cy="200"
-                r="150"
-                stroke="#111111"
-                strokeWidth="1.5"
-                fill="none"
-                strokeDasharray="10 10"
-                className="animate-[spin_60s_linear_infinite]"
-              />
-              <circle
-                cx="200"
-                cy="200"
-                r="120"
-                stroke="#F97316"
-                strokeWidth="0.5"
-                fill="none"
-                opacity="0.5"
-              />
-
-              {/* 核心連結線條 */}
-              <g stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <path d="M200 200 L320 120" opacity="0.6" />
-                <path d="M200 200 L80 150" opacity="0.4" />
-                <path d="M200 200 L250 320" opacity="0.5" />
-
-                {/* 節點 */}
-                <circle cx="200" cy="200" r="6" fill="#F97316" />
-                <circle cx="320" cy="120" r="4" fill="#12345C" />
-                <circle cx="80" cy="150" r="4" fill="#12345C" />
-                <circle cx="250" cy="320" r="4" fill="#12345C" />
-              </g>
-
-              {/* 浮動粒子 */}
-              <circle
-                cx="150"
-                cy="100"
-                r="2"
-                fill="#F97316"
-                className="animate-pulse"
-              />
-              <circle
-                cx="300"
-                cy="250"
-                r="3"
-                fill="#FACC15"
-                className="animate-pulse"
-                style={{ animationDelay: "1s" }}
-              />
-            </svg>
-          </div>
-
-          {/* 左下角：粗獷的幾何結構 */}
-          <div className="absolute bottom-4 left-0 h-[360px] w-[460px] opacity-20">
-            <svg viewBox="0 0 500 400" className="w-full h-full">
-              <path
-                d="M0 400 L150 250 L350 250 L500 100"
-                stroke="#12345C"
-                strokeWidth="3"
-                fill="none"
-              />
-              <path
-                d="M50 400 L180 270"
-                stroke="#F97316"
-                strokeWidth="2"
-                fill="none"
-                strokeDasharray="5 5"
-              />
-
-              {/* 裝飾方塊 */}
-              <rect
-                x="140"
-                y="240"
-                width="20"
-                height="20"
-                fill="#FACC15"
-                transform="rotate(45 150 250)"
-              />
-              <rect
-                x="340"
-                y="240"
-                width="20"
-                height="20"
-                fill="none"
-                stroke="#12345C"
-                strokeWidth="2"
-                transform="rotate(45 350 250)"
-              />
-            </svg>
-          </div>
-        </div>
+      <section className="tm-home-hero relative flex min-h-[100dvh] items-center justify-center overflow-hidden px-4 pb-24 pt-28" aria-label="炫揚文理介紹">
+        <HomeVisual paused={backgroundPaused} />
+        <div className="tm-home-grid absolute inset-0 pointer-events-none" aria-hidden="true" />
 
         <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-[1.04fr_0.96fr]">
           {/* 左側：文字內容 */}
-          <div className="space-y-7 text-left">
+          <Motion.div {...reveal} className="tm-home-copy space-y-7 text-left">
             <div className="tm-section-kicker">
               小郭老師、宋老師
             </div>
@@ -151,9 +65,11 @@ function Home() {
             </div>
 
             <div className="flex flex-wrap gap-3 pt-2">
-              <button
+              <Motion.button
                 onClick={handleStartUsing}
                 className="tm-primary-btn"
+                whileHover={{ y: reduceMotion ? 0 : -2 }}
+                whileTap={{ scale: reduceMotion ? 1 : 0.97 }}
               >
                 立即開始
                 <svg
@@ -169,15 +85,15 @@ function Home() {
                     d="M17 8l4 4m0 0l-4 4m4-4H3"
                   />
                 </svg>
-              </button>
-              <button className="tm-secondary-btn">
+              </Motion.button>
+              <a href="#environment" className="tm-secondary-btn">
                 了解更多
-              </button>
+              </a>
             </div>
-          </div>
+          </Motion.div>
 
           {/* 右側：功能展示區塊 */}
-          <div className="relative">
+          <Motion.div {...reveal} transition={{ ...reveal.transition, delay: reduceMotion ? 0 : 0.12 }} className="relative">
             <div className="absolute -inset-4 rotate-2 rounded-[2rem] bg-yellow-50 opacity-80"></div>
             <div className="tm-panel relative grid gap-4 p-5 sm:p-7">
               <div className="flex items-start gap-4 rounded-2xl border border-sky-100 bg-sky-50/80 p-4 transition-colors hover:bg-sky-50">
@@ -218,8 +134,20 @@ function Home() {
                 </div>
               </div>
             </div>
-          </div>
+          </Motion.div>
         </div>
+
+        {!reduceMotion && (
+          <button
+            type="button"
+            className="tm-home-motion-toggle"
+            aria-pressed={backgroundPaused}
+            onClick={() => setBackgroundPaused((paused) => !paused)}
+          >
+            <span aria-hidden="true">{backgroundPaused ? "▷" : "Ⅱ"}</span>
+            {backgroundPaused ? "播放背景動畫" : "暫停背景動畫"}
+          </button>
+        )}
 
         {/* 底部裝飾線 */}
         <div className="absolute bottom-0 left-0 flex h-2 w-full gap-1">
@@ -228,12 +156,12 @@ function Home() {
           <div className="w-1/4 bg-[#facc15]"></div>
           <div className="w-1/4 bg-slate-100"></div>
         </div>
-      </div>
+      </section>
 
       {/* 第二個區塊 - 簡約風格 */}
-      <div className="relative bg-white/50 py-24">
+      <section id="environment" className="relative scroll-mt-24 bg-white/50 py-24">
         <div className="mx-auto max-w-5xl px-6">
-          <div className="mb-12 text-center">
+          <Motion.div {...reveal} className="mb-12 text-center">
             <h2 className="tm-section-title relative inline-block">
               教室環境
               <div className="absolute -bottom-3 left-0 h-1 w-full rounded-full bg-[#dc2626]"></div>
@@ -241,11 +169,11 @@ function Home() {
             <p className="mt-5 text-slate-600">
               打造一個適合讀書的舒適環境
             </p>
-          </div>
+          </Motion.div>
 
           <Carousel />
 
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
+          <Motion.div {...reveal} className="mt-12 grid gap-6 md:grid-cols-2">
             <div className="tm-card tm-card-hover p-7 group">
               <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-50 text-[#12345c] transition-colors group-hover:bg-[#12345c] group-hover:text-white">
                 <svg
@@ -291,9 +219,9 @@ function Home() {
                 無論是桌機、平板還是手機，隨時隨地都能管理。
               </p>
             </div>
-          </div>
+          </Motion.div>
         </div>
-      </div>
+      </section>
 
       <footer className="border-t border-slate-200 bg-white/80 py-14 text-slate-600">
         <div className="max-w-6xl mx-auto px-6">
