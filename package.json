@@ -1,5 +1,15 @@
 {
+  "name": "tutorflow",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "build": "npm --prefix client run build",
+    "lint": "npm --prefix client run lint"
+  },
   "dependencies": {
+    "@vercel/functions": "2.2.13",
     "body-parser": "^2.2.0",
     "dotenv": "^16.5.0",
     "jsonwebtoken": "^9.0.2",

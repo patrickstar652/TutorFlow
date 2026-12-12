@@ -179,6 +179,26 @@ npm run dev
 
 後端 `npm test` 目前為尚未實作的 placeholder，不能作為測試通過的依據。
 
+## 部署到 Vercel
+
+前端與 Express API 部署在同一個 Vercel 專案。專案根目錄維持 repo 根目錄，`vercel.json` 會安裝三個 package 的套件、建置 `client/dist`，並將 `/api/*` 交給 `api/index.js`。其餘頁面使用 React Router，支援直接開啟與重新整理。
+
+1. 在 Vercel 匯入此 GitHub repo，使用 Node.js 22。
+2. 在專案的 Settings → Environment Variables 設定以下正式環境變數。
+3. 部署後檢查 `/api/success`，並使用既有帳號登入，確認資料庫連線正常。
+
+| 環境變數 | 設定 |
+| --- | --- |
+| `DATABASE_URL` | Supabase Connect 提供的 PostgreSQL Transaction Pooler 連線字串（通常為 `6543` port），填入實際資料庫密碼 |
+| `DB_SSL` | `true` |
+| `SECRET_KEY` | 隨機產生的 JWT 簽章金鑰，使用 Sensitive 類型儲存 |
+| `JWT_EXPIRES_IN` | `12h`（未設定時的預設值） |
+| `CLIENT_ORIGIN` | 正式網站的完整 HTTPS 網址；多個來源以逗號分隔 |
+
+正式版前端預設呼叫同網域 `/api`，不必設定 `VITE_API_BASE_URL`。本機仍預設呼叫 `http://localhost:3000`；`server/server.js` 負責本機啟動，`server/app.js` 匯出可供 Vercel 重用的 Express app，既有本機 API 路徑也維持可用。
+
+資料庫沿用現有 Supabase 專案，部署不會自動套用 migration。請勿將資料庫連線字串或 JWT 金鑰提交至 Git；變更 Vercel 環境變數後需重新部署才會生效。
+
 ## 主要入口與 API
 
 | 前端入口 | 路徑 |

@@ -1,5 +1,6 @@
 const path = require("path");
 const { Pool } = require("pg");
+const { attachDatabasePool } = require("@vercel/functions");
 
 require("dotenv").config({ path: path.join(__dirname, ".env") });
 
@@ -36,4 +37,19 @@ if (shouldUseSsl()) {
   config.ssl = { rejectUnauthorized: false };
 }
 
-module.exports = new Pool(config);
+const pool = new Pool({
+  ...config,
+  max: 3,
+  idleTimeoutMillis: 5000,
+  connectionTimeoutMillis: 10000,
+});
+
+if (process.env.VERCEL) {
+  attachDatabasePool(pool);
+}
+
+pool.on("error", (error) => {
+  console.error("Unexpected idle database connection error:", error.code);
+});
+
+module.exports = pool;
